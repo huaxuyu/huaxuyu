@@ -18,11 +18,13 @@ import {
 } from "@lucide/vue";
 
 import portraitUrl from "../pic/1.png";
+import yuePhotoUrl from "../pic/yue_xue_photo.jpg";
 import masscubeUrl from "../pic/masscube.png";
 import bagoUrl from "../pic/bago.svg";
 import maffinUrl from "../pic/MAFFIN.svg";
 import foldChangeUrl from "../pic/fc.svg";
 import cvUrl from "../docs/Huaxu_Yu_CV.pdf";
+import yueCvUrl from "../docs/Yue_Xue_CV_2026-07-03.pdf";
 
 const navItems = [
   { id: "home", label: "Home", icon: Home },
@@ -119,7 +121,7 @@ const softwareProjects = [
       "Bayesian optimization of LC separation gradients for stronger untargeted metabolomics performance.",
     image: bagoUrl,
     alt: "BAGO project figure",
-    link: "https://www.researchsquare.com/article/rs-3338667/v1",
+    link: "https://pubs.acs.org/doi/10.1021/acs.analchem.6c01208",
     accent: "gold",
   },
   {
@@ -143,6 +145,20 @@ const softwareProjects = [
 ];
 
 const publications = [
+  {
+    title:
+      "BAGO: A self-optimizing tool for LC-MS gradient design in metabolomics",
+    venue: "Analytical Chemistry",
+    authors: "Yu, H., Biswas, P., Rideout, E., Cao, Y., Fiehn, O., Huan, T.",
+    citation: "Analytical Chemistry, 2026, Article ASAP.",
+    year: "2026",
+    links: [
+      {
+        label: "DOI",
+        url: "https://doi.org/10.1021/acs.analchem.6c01208",
+      },
+    ],
+  },
   {
     title:
       "MassCube: a Python framework for end-to-end metabolomics data processing from raw files to phenotype classifiers",
@@ -299,6 +315,22 @@ const training = [
   },
 ];
 
+const yueEducation = [
+  {
+    place: "College of Life Sciences, Northwest University, Xi'an, Shaanxi, China",
+    role: "M.S. in Biotechnology and Engineering",
+    period: "2023-2026",
+    supervisor: "Prof. Shisheng Sun",
+  },
+  {
+    place:
+      "College of Life Sciences, Xi'an University of Arts and Science, Xi'an, Shaanxi, China",
+    role: "B.S. in Biological Science",
+    period: "2018-2022",
+    supervisor: "Prof. Lingling Xu",
+  },
+];
+
 const opportunities = [
   "Students excited by analytical chemistry, clinical data, and software-driven discovery",
   "Postdoctoral researchers with experience in MS, bioinformatics, statistics, or clinical metabolomics",
@@ -306,6 +338,12 @@ const opportunities = [
 ];
 
 const newsItems = [
+  {
+    date: "2026",
+    title: "BAGO published in Analytical Chemistry",
+    category: "Publication",
+    text: "BAGO introduces a self-optimizing tool for LC-MS gradient design in metabolomics.",
+  },
   {
     date: "2025",
     title: "MassCube published in Nature Communications",
@@ -581,6 +619,41 @@ const socialLinks = [
             </div>
           </article>
 
+          <article class="person-card featured-person">
+            <img class="yue-photo" :src="yuePhotoUrl" alt="Yue Xue" />
+            <div>
+              <span class="theme-kicker">Research Assistant</span>
+              <h2>Yue Xue</h2>
+              <p>
+                Yue Xue is a graduate student in biological science and software
+                developer specializing in mass spectrometry-based glycoproteomics.
+                His work integrates protein post-translational modification
+                profiling, bioinformatics, and algorithm development to generate
+                reliable insights into protein glycosylation regulation. Going
+                forward, he will dedicate his research to advancing data
+                processing methodologies for mass spectrometry-based
+                metabolomics.
+              </p>
+              <div class="person-training">
+                <h3>Education</h3>
+                <article v-for="item in yueEducation" :key="item.place">
+                  <span>{{ item.period }}</span>
+                  <div>
+                    <strong>{{ item.role }}</strong>
+                    <p>{{ item.place }}</p>
+                    <small>Research supervisor: {{ item.supervisor }}</small>
+                  </div>
+                </article>
+              </div>
+              <div class="person-actions">
+                <a :href="yueCvUrl" target="_blank" rel="noreferrer">
+                  <Download :size="16" />
+                  CV
+                </a>
+              </div>
+            </div>
+          </article>
+
           <section class="join-card">
             <span class="theme-kicker">Joining</span>
             <h2>We are building the team.</h2>
@@ -603,13 +676,7 @@ const socialLinks = [
       <section v-else-if="activeTab === 'publications'" class="tab-panel">
         <div class="page-title">
           <p class="eyebrow">Publications</p>
-          <h1>Selected publications in metabolomics and mass spectrometry.</h1>
-          <p>
-            The nine publications below highlight work on computational
-            metabolomics, quantitative bias, normalization, and clinical-scale
-            data processing. For the full and current publication record, visit
-            Google Scholar.
-          </p>
+          <h1>Selected publications.</h1>
           <div class="action-row">
             <a
               class="primary-link"
@@ -619,15 +686,6 @@ const socialLinks = [
             >
               <BookOpenCheck :size="18" />
               Google Scholar
-            </a>
-            <a
-              class="secondary-link"
-              :href="cvUrl"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Download :size="18" />
-              Download CV
             </a>
           </div>
         </div>

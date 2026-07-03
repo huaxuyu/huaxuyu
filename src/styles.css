@@ -668,6 +668,10 @@ h3 {
   border-radius: 8px;
 }
 
+.featured-person img.yue-photo {
+  object-position: center top;
+}
+
 .person-training {
   display: grid;
   gap: 14px;

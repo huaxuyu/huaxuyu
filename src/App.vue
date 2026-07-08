@@ -19,6 +19,7 @@ import {
 
 import portraitUrl from "../pic/1.png";
 import yuePhotoUrl from "../pic/yue_xue_photo.jpg";
+import renjiePhotoUrl from "../pic/renjie_cheng.jpg";
 import masscubeUrl from "../pic/masscube.png";
 import bagoUrl from "../pic/bago.svg";
 import maffinUrl from "../pic/MAFFIN.svg";
@@ -328,6 +329,23 @@ const yueEducation = [
     role: "B.S. in Biological Science",
     period: "2018-2022",
     supervisor: "Prof. Lingling Xu",
+  },
+];
+
+const renjieEducation = [
+  {
+    place:
+      "School of Forestry and Landscape Architecture, Anhui Agricultural University, Hefei, Anhui, P.R. China",
+    role: "M.S. in Forest Protection",
+    period: "2020-2025",
+    supervisor: "Prof. Fenglin Hu",
+  },
+  {
+    place:
+      "School of Forestry and Landscape Architecture, Anhui Agricultural University, Hefei, Anhui, P.R. China",
+    role: "B.S. in Forestry",
+    period: "2014-2018",
+    supervisor: "Prof. Longwa Zhang",
   },
 ];
 
@@ -650,6 +668,34 @@ const socialLinks = [
                   <Download :size="16" />
                   CV
                 </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="person-card featured-person">
+            <img :src="renjiePhotoUrl" alt="Renjie Cheng" />
+            <div>
+              <span class="theme-kicker">Research Assistant</span>
+              <h2>Renjie Cheng</h2>
+              <p>
+                Renjie Cheng is an analytical engineer specializing in small
+                molecule mass spectrometry. His work combines metabolomics sample
+                preparation, LC-MS/MS detection, and analytical method
+                development to support reliable molecular measurement. In the Yu
+                Lab, he will focus on analytical chemistry, instrumentation, and
+                experimental workflow optimization for mass spectrometry-based
+                metabolomics.
+              </p>
+              <div class="person-training">
+                <h3>Education</h3>
+                <article v-for="item in renjieEducation" :key="item.role">
+                  <span>{{ item.period }}</span>
+                  <div>
+                    <strong>{{ item.role }}</strong>
+                    <p>{{ item.place }}</p>
+                    <small>Research supervisor: {{ item.supervisor }}</small>
+                  </div>
+                </article>
               </div>
             </div>
           </article>

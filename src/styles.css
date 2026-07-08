@@ -672,6 +672,11 @@ h3 {
   object-position: center top;
 }
 
+.person-card .theme-kicker {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
 .person-training {
   display: grid;
   gap: 14px;

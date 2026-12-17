@@ -13,7 +13,7 @@ import {
 } from "@lucide/vue";
 import Publications from "./Publications.vue";
 import { publicationYears } from "./publications.js";
-import heroImage from "../pic/metabolomics.webp";
+import heroImage from "../pic/metabolomics-dopamine-diagonal.webp";
 import piThumbnail from "../pic/huaxu-thumbnail.webp";
 import {
   labTools,
@@ -128,7 +128,7 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", handleHashChange)
             width="1536"
             height="1024"
             fetchpriority="high"
-            alt=""
+            alt="Ball-and-stick model of dopamine above an illustrative mass spectrum"
           />
           <div class="wrap">
             <p class="eyebrow">Zhejiang University School of Medicine</p>

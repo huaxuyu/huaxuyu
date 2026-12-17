@@ -1,858 +1,429 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import {
+  ArrowRight,
   ArrowUpRight,
   BookOpenCheck,
-  CalendarDays,
-  Code2,
+  ChevronDown,
   Download,
-  FlaskConical,
-  GraduationCap,
-  HeartPulse,
-  Home,
   Mail,
   MapPin,
-  Microscope,
-  Newspaper,
-  UsersRound,
+  Menu,
+  X,
 } from "@lucide/vue";
+import Publications from "./Publications.vue";
+import { publicationYears } from "./publications.js";
+import heroImage from "../pic/metabolomics.webp";
+import piThumbnail from "../pic/huaxu-thumbnail.webp";
+import {
+  labTools,
+  newsItems,
+  opportunities,
+  people,
+  researchThemes,
+  socialLinks,
+  softwareProjects,
+} from "./lab.js";
 
-import portraitUrl from "../pic/1.png";
-import yuePhotoUrl from "../pic/yue_xue_photo.jpg";
-import renjiePhotoUrl from "../pic/renjie_cheng.jpg";
-import masscubeUrl from "../pic/masscube.png";
-import bagoUrl from "../pic/bago.svg";
-import maffinUrl from "../pic/MAFFIN.svg";
-import foldChangeUrl from "../pic/fc.svg";
-import cvUrl from "../docs/Huaxu_Yu_CV.pdf";
-import yueCvUrl from "../docs/Yue_Xue_CV_2026-07-03.pdf";
+const pages = ["home", "research", "people", "publications", "news", "contact"];
+const sectionPages = {
+  join: "people",
+  software: "research",
+  "all-publications": "publications",
+  ...Object.fromEntries(publicationYears.map((year) => [`year-${year}`, "publications"])),
+};
+const anchor = ref(window.location.hash.slice(1));
+const activeTab = computed(() => {
+  const target = anchor.value;
+  if (Object.hasOwn(sectionPages, target)) return sectionPages[target];
+  return pages.includes(target) ? target : "home";
+});
 
-const navItems = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "research", label: "Research", icon: Microscope },
-  { id: "people", label: "People", icon: UsersRound },
-  { id: "publications", label: "Publications", icon: BookOpenCheck },
-  { id: "news", label: "News", icon: Newspaper },
-  { id: "contact", label: "Contact", icon: Mail },
-];
+const menuOpen = ref(false);
+const menuButton = ref(null);
+const logoUrl = "/favicon.svg";
+const pi = people[0];
 
-const validTabs = new Set(navItems.map((item) => item.id));
-
-const normalizeHash = () => {
-  const id = window.location.hash.replace("#", "");
-  return validTabs.has(id) ? id : "home";
+const closeMenu = () => {
+  if (!menuOpen.value) return;
+  menuOpen.value = false;
+  menuButton.value.focus();
 };
 
-const activeTab = ref("home");
-
-const handleHashChange = () => {
-  activeTab.value = normalizeHash();
+const handleHeaderBlur = ({ currentTarget, relatedTarget }) => {
+  if (relatedTarget && !currentTarget.contains(relatedTarget)) {
+    menuOpen.value = false;
+  }
 };
 
-const selectTab = (id) => {
-  activeTab.value = id;
-  window.history.replaceState(null, "", `#${id}`);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+const handleHashChange = async () => {
+  menuOpen.value = false;
+  anchor.value = window.location.hash.slice(1);
+  // Wait for Vue to render the destination, including deep links within a page.
+  await nextTick();
+  const target = anchor.value;
+  const id = Object.hasOwn(sectionPages, target) ? target : activeTab.value;
+  const destination = document.getElementById(id);
+  destination.focus({ preventScroll: true });
+  destination.scrollIntoView();
 };
 
 onMounted(() => {
-  activeTab.value = normalizeHash();
+  if (window.location.hash) handleHashChange();
   window.addEventListener("hashchange", handleHashChange);
 });
 
-onBeforeUnmount(() => {
-  window.removeEventListener("hashchange", handleHashChange);
-});
-
-const activeItem = computed(
-  () => navItems.find((item) => item.id === activeTab.value) || navItems[0],
-);
-
-const labStats = [
-  { value: "May 2026", label: "Yu Lab founded at ZJU" },
-  { value: "28+", label: "publications in metabolomics and mass spectrometry" },
-  { value: "80k+", label: "MassCube downloads" },
-  { value: "4", label: "open-source tool lines" },
-];
-
-const researchThemes = [
-  {
-    title: "High-Quality MS Data",
-    kicker: "Analytical chemistry",
-    text: "We push the limits of MS data acquisition for broader metabolite detection and characterization.",
-    tags: ["LC-MS", "quantitative metabolomics", "self-optimizing MS"],
-  },
-  {
-    title: "Computational Metabolomics",
-    kicker: "Algorithms & software",
-    text: "We develop next-generation algorithms for metabolomics and ensure robust software performance through careful benchmarking.",
-    tags: ["MassCube", "bioinformatics", "artificial intelligence"],
-  },
-  {
-    title: "Pancreatic Cancer",
-    kicker: "Oncology",
-    text: "We aim to understand pancreatic cancer biology through global analysis of the tumor metabolic microenvironment.",
-    tags: [
-      "tumor microenvironment",
-      "cancer metabolism",
-      "spatial metabolomics",
-    ],
-  },
-  {
-    title: "Large Cohort Studies",
-    kicker: "Large-scale metabolomics",
-    text: "We perform large-scale metabolomics studies across clinical and population cohorts to uncover disease mechanisms and exposure signatures.",
-    tags: ["clinical cohorts", "epidemiology", "precision medicine"],
-  },
-];
-
-const softwareProjects = [
-  {
-    name: "MassCube",
-    summary:
-      "A Python framework for end-to-end metabolomics data processing from raw files to phenotype classifiers.",
-    image: masscubeUrl,
-    alt: "MassCube workflow figure",
-    link: "https://huaxuyu.github.io/masscubedocs/",
-    accent: "teal",
-  },
-  {
-    name: "BAGO",
-    summary:
-      "Bayesian optimization of LC separation gradients for stronger untargeted metabolomics performance.",
-    image: bagoUrl,
-    alt: "BAGO project figure",
-    link: "https://pubs.acs.org/doi/10.1021/acs.analchem.6c01208",
-    accent: "gold",
-  },
-  {
-    name: "MAFFIN",
-    summary:
-      "Metabolomics sample normalization using high-quality metabolic features and corrected signal intensities.",
-    image: maffinUrl,
-    alt: "MAFFIN normalization figure",
-    link: "https://doi.org/10.1093/bioinformatics/btac355",
-    accent: "rose",
-  },
-  {
-    name: "Fold-change bias correction",
-    summary:
-      "Methods to understand and correct quantitative bias caused by nonlinear electrospray ionization responses.",
-    image: foldChangeUrl,
-    alt: "Fold-change bias correction figure",
-    link: "https://pubs.acs.org/doi/10.1021/acs.analchem.0c00246",
-    accent: "green",
-  },
-];
-
-const publications = [
-  {
-    title:
-      "BAGO: A self-optimizing tool for LC-MS gradient design in metabolomics",
-    venue: "Analytical Chemistry",
-    authors: "Yu, H., Biswas, P., Rideout, E., Cao, Y., Fiehn, O., Huan, T.",
-    citation: "Analytical Chemistry, 2026, Article ASAP.",
-    year: "2026",
-    links: [
-      {
-        label: "DOI",
-        url: "https://doi.org/10.1021/acs.analchem.6c01208",
-      },
-    ],
-  },
-  {
-    title:
-      "MassCube: a Python framework for end-to-end metabolomics data processing from raw files to phenotype classifiers",
-    venue: "Nature Communications",
-    authors: "Yu, H., Ding, J., Shen, T., Liu, M., Li, Y., Fiehn, O.",
-    citation: "Nature Communications, 2025, 16(1), 5487.",
-    year: "2025",
-    links: [
-      {
-        label: "DOI",
-        url: "https://doi.org/10.1038/s41467-025-60640-5",
-      },
-      {
-        label: "Project website",
-        url: "https://huaxuyu.github.io/masscubedocs",
-      },
-    ],
-    note: "Software downloads: 84.50k",
-    noteUrl:
-      "https://pepy.tech/projects/masscube?timeRange=threeMonths&category=version&includeCIDownloads=true&granularity=daily&viewType=line&versions=Total",
-  },
-  {
-    title:
-      "Quantitative challenges and their bioinformatic solutions in mass spectrometry-based metabolomics",
-    venue: "Trends in Analytical Chemistry",
-    authors: "Yu, H., Low, B., Zhang, Z., Guo, J., Huan, T.",
-    citation: "Trends in Analytical Chemistry, 2023, 161, 117009.",
-    year: "2023",
-    links: [
-      {
-        label: "DOI",
-        url: "https://doi.org/10.1016/j.trac.2023.117009",
-      },
-    ],
-    note: "Review article",
-  },
-  {
-    title:
-      "MAFFIN: metabolomics sample normalization using maximal density fold change with high-quality metabolic features and corrected signal intensities",
-    venue: "Bioinformatics",
-    authors: "Yu, H., Huan, T.",
-    citation: "Bioinformatics, 2022, 38(13), 3429-3437.",
-    year: "2022",
-    links: [
-      {
-        label: "DOI",
-        url: "https://doi.org/10.1093/bioinformatics/btac355",
-      },
-    ],
-  },
-  {
-    title:
-      "Adaptive Box-Cox transformation: a highly flexible feature-specific data transformation to improve metabolomics data normality for better statistical analysis",
-    venue: "Analytical Chemistry",
-    authors: "Yu, H., Sang, P., Huan, T.",
-    citation: "Analytical Chemistry, 2022, 94(23), 8267-8276.",
-    year: "2022",
-    links: [
-      {
-        label: "DOI",
-        url: "https://doi.org/10.1021/acs.analchem.2c00503",
-      },
-    ],
-  },
-  {
-    title:
-      "Comprehensive assessment of the diminished statistical power caused by nonlinear electrospray ionization responses in mass spectrometry-based metabolomics",
-    venue: "Analytica Chimica Acta",
-    authors: "Yu, H., Huan, T.",
-    citation: "Analytica Chimica Acta, 2022, 1200, 339614.",
-    year: "2022",
-    links: [
-      {
-        label: "DOI",
-        url: "https://doi.org/10.1016/j.aca.2022.339614",
-      },
-    ],
-  },
-  {
-    title:
-      "Patterned signal ratio biases in mass spectrometry-based quantitative metabolomics",
-    venue: "Analytical Chemistry",
-    authors: "Yu, H., Huan, T.",
-    citation: "Analytical Chemistry, 2021, 93(4), 2254-2262.",
-    year: "2021",
-    links: [
-      {
-        label: "DOI",
-        url: "https://doi.org/10.1021/acs.analchem.0c04113",
-      },
-    ],
-  },
-  {
-    title:
-      "Computational variation: An under-investigated quantitative variability caused by automated data processing in untargeted metabolomics",
-    venue: "Analytical Chemistry",
-    authors: "Yu, H., Chen, Y., Huan, T.",
-    citation: "Analytical Chemistry, 2021, 93(25), 8719-8728.",
-    year: "2021",
-    links: [
-      {
-        label: "DOI",
-        url: "https://doi.org/10.1021/acs.analchem.0c03381",
-      },
-    ],
-  },
-  {
-    title:
-      "Fold-change compression: An unexplored but correctable quantitative bias caused by nonlinear electrospray ionization responses in untargeted metabolomics",
-    venue: "Analytical Chemistry",
-    authors: "Yu, H., et al., Huan, T.",
-    citation: "Analytical Chemistry, 2020, 92(10), 7011-7019.",
-    year: "2020",
-    links: [
-      {
-        label: "DOI",
-        url: "https://doi.org/10.1021/acs.analchem.0c00246",
-      },
-    ],
-  },
-  {
-    title:
-      "Parallel metabolomics and lipidomics enables the comprehensive study of mouse brain regional metabolite and lipid patterns",
-    venue: "Analytica Chimica Acta",
-    authors: "Yu, H., Xing, S., Nierves, L., Lange, P. F., Huan, T.",
-    citation: "Analytica Chimica Acta, 2020, 1136, 168-177.",
-    year: "2020",
-    links: [
-      {
-        label: "DOI",
-        url: "https://doi.org/10.1016/j.aca.2020.09.051",
-      },
-    ],
-  },
-];
-
-const training = [
-  {
-    place: "University of California, Davis",
-    role: "Postdoctoral researcher",
-    period: "2023.5 - 2026.3",
-    supervisor: "Prof. Oliver Fiehn",
-  },
-  {
-    place: "University of British Columbia",
-    role: "Ph.D. in Chemistry",
-    period: "2019.5 - 2023.4",
-    supervisor: "Prof. Tao Huan",
-  },
-  {
-    place: "Zhejiang University",
-    role: "B.Sc. in Chemistry, Qiushi Honors Program",
-    period: "2014.9 - 2018.6",
-  },
-];
-
-const yueEducation = [
-  {
-    place: "College of Life Sciences, Northwest University, Xi'an, Shaanxi, China",
-    role: "M.S. in Biotechnology and Engineering",
-    period: "2023-2026",
-    supervisor: "Prof. Shisheng Sun",
-  },
-  {
-    place:
-      "College of Life Sciences, Xi'an University of Arts and Science, Xi'an, Shaanxi, China",
-    role: "B.S. in Biological Science",
-    period: "2018-2022",
-    supervisor: "Prof. Lingling Xu",
-  },
-];
-
-const renjieEducation = [
-  {
-    place:
-      "School of Forestry and Landscape Architecture, Anhui Agricultural University, Hefei, Anhui, P.R. China",
-    role: "M.S. in Forest Protection",
-    period: "2020-2025",
-    supervisor: "Prof. Fenglin Hu",
-  },
-  {
-    place:
-      "School of Forestry and Landscape Architecture, Anhui Agricultural University, Hefei, Anhui, P.R. China",
-    role: "B.S. in Forestry",
-    period: "2014-2018",
-    supervisor: "Prof. Longwa Zhang",
-  },
-];
-
-const opportunities = [
-  "Students excited by analytical chemistry, clinical data, and software-driven discovery",
-  "Postdoctoral researchers with experience in MS, bioinformatics, statistics, or clinical metabolomics",
-  "Clinician-scientists and computational collaborators interested in translational metabolomics",
-];
-
-const newsItems = [
-  {
-    date: "2026",
-    title: "BAGO published in Analytical Chemistry",
-    category: "Publication",
-    text: "BAGO introduces a self-optimizing tool for LC-MS gradient design in metabolomics.",
-  },
-  {
-    date: "2025",
-    title: "MassCube published in Nature Communications",
-    category: "Publication",
-    text: "The MassCube framework supports end-to-end metabolomics data processing and phenotype modeling.",
-  },
-];
-
-const socialLinks = [
-  {
-    label: "Google Scholar",
-    href: "https://scholar.google.ca/citations?user=tQAb4wkAAAAJ&hl=en",
-    icon: BookOpenCheck,
-  },
-  { label: "GitHub", href: "https://github.com/huaxuyu", icon: Code2 },
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/huaxu-yu-b99829219/",
-    icon: GraduationCap,
-  },
-  {
-    label: "MassCube Docs",
-    href: "https://huaxuyu.github.io/masscubedocs/",
-    icon: FlaskConical,
-  },
-];
+onBeforeUnmount(() => window.removeEventListener("hashchange", handleHashChange));
 </script>
 
 <template>
-  <div class="site-shell">
-    <header class="site-header">
-      <a class="brand" href="#home" @click.prevent="selectTab('home')">
-        <span class="brand-mark" aria-hidden="true">
-          <HeartPulse :size="25" :stroke-width="2.4" />
-        </span>
-        <span class="brand-copy">
-          <strong>Yu Lab</strong>
-          <small>Clinical metabolomics and open software</small>
-        </span>
-      </a>
+  <div class="site-shell" @click="menuOpen = false">
+    <header
+      class="site-header"
+      @keydown.esc="closeMenu"
+      @focusout="handleHeaderBlur"
+    >
+      <div class="wrap header-inner">
+        <a class="brand" href="#home">
+          <img :src="logoUrl" width="42" height="42" alt="" />
+          Yu Lab
+        </a>
 
-      <nav class="tab-nav" aria-label="Primary navigation">
         <button
-          v-for="item in navItems"
-          :key="item.id"
-          class="tab-button"
-          :class="{ active: activeTab === item.id }"
+          ref="menuButton"
+          class="menu-toggle"
           type="button"
-          :aria-current="activeTab === item.id ? 'page' : undefined"
-          @click="selectTab(item.id)"
+          :aria-expanded="menuOpen"
+          aria-controls="navigation"
+          :aria-label="menuOpen ? 'Close navigation' : 'Open navigation'"
+          @click.stop="menuOpen = !menuOpen"
         >
-          <component :is="item.icon" :size="18" stroke-width="2" />
-          <span>{{ item.label }}</span>
+          <X v-if="menuOpen" />
+          <Menu v-else />
         </button>
-      </nav>
+        <nav
+          id="navigation"
+          :class="{ 'is-open': menuOpen }"
+          aria-label="Primary navigation"
+        >
+          <a
+            v-for="page in pages"
+            :key="page"
+            :href="'#' + page"
+            :aria-current="activeTab === page ? 'page' : undefined"
+          >
+            <Mail v-if="page === 'contact'" :size="17" />
+            {{ page[0].toUpperCase() + page.slice(1) }}
+          </a>
+        </nav>
+      </div>
     </header>
 
-    <main class="page-shell">
-      <div class="mobile-section-label">
-        <component :is="activeItem.icon" :size="18" />
-        <span>{{ activeItem.label }}</span>
-      </div>
-
-      <section v-if="activeTab === 'home'" class="tab-panel home-panel">
-        <div class="home-hero">
-          <div class="intro-block">
-            <h1 class="hero-title">
-              Computational metabolomics for clinical discovery
+    <main :id="activeTab" tabindex="-1">
+      <template v-if="activeTab === 'home'">
+        <section class="hero">
+          <img
+            class="hero-art"
+            :src="heroImage"
+            width="1536"
+            height="1024"
+            fetchpriority="high"
+            alt=""
+          />
+          <div class="wrap">
+            <p class="eyebrow">Zhejiang University School of Medicine</p>
+            <h1>
+              Computational<br />
+              metabolomics for<br />
+              <span>clinical discovery</span>
             </h1>
             <p class="lead">
-              The Yu Lab aims to advance large-scale metabolomics for
-              understanding cancer and other human disease.
+              The Yu Lab advances large-scale metabolomics to understand
+              cancer and other human diseases.
             </p>
-            <div class="action-row hero-actions">
-              <button
-                class="primary-action"
-                type="button"
-                @click="selectTab('research')"
-              >
-                <Microscope :size="18" />
-                Research
-              </button>
-              <button
-                class="secondary-action"
-                type="button"
-                @click="selectTab('people')"
-              >
-                <UsersRound :size="18" />
-                Join the lab
-              </button>
+            <div class="hero-actions">
+              <a class="button primary" href="#research">
+                Explore research <ArrowRight :size="18" />
+              </a>
+              <a class="button secondary" href="#join">
+                Join the lab <ArrowUpRight :size="18" />
+              </a>
             </div>
           </div>
+        </section>
 
-          <aside class="pi-summary" aria-label="Principal investigator summary">
-            <img :src="portraitUrl" alt="Huaxu Yu" />
-            <div>
-              <p class="eyebrow">Principal Investigator</p>
-              <h2>Huaxu Yu</h2>
-              <div class="affiliation-lines">
-                <p>Clinical Distinguished Researcher</p>
-                <p>
-                  First Affiliated Hospital of Zhejiang University School of
-                  Medicine
-                </p>
-                <p>Hangzhou, China</p>
+        <aside class="lab-bar" aria-label="Principal investigator, affiliation and research tools">
+          <div class="wrap lab-overview">
+            <a class="pi-summary" href="#people">
+              <img :src="piThumbnail" alt="" width="90" height="90" />
+              <div>
+                <span class="kicker">{{ pi.role }}</span>
+                <h2>{{ pi.name }} <ArrowUpRight :size="18" /></h2>
+                <p>{{ pi.position }}</p>
               </div>
-            </div>
-          </aside>
-        </div>
-
-        <div class="stat-strip" aria-label="Lab highlights">
-          <article v-for="stat in labStats" :key="stat.label" class="stat-card">
-            <strong>{{ stat.value }}</strong>
-            <span>{{ stat.label }}</span>
-          </article>
-        </div>
-
-        <section class="content-section">
-          <div class="section-heading">
-            <p class="eyebrow">Research focus</p>
-            <h2>From raw spectra to clinical insight</h2>
-            <p>
-              We pair careful analytical chemistry with computational systems
-              that make metabolomics data reproducible, interpretable, and
-              useful for translational biomedical research.
-            </p>
-          </div>
-
-          <div class="feature-grid">
-            <article
-              v-for="theme in researchThemes"
-              :key="theme.title"
-              class="theme-card"
+            </a>
+            <a class="affiliation" href="#contact">
+              <span class="kicker">Affiliation</span>
+              <h2>First Affiliated Hospital <ArrowUpRight :size="17" /></h2>
+              <p>Zhejiang University · Hangzhou, China</p>
+            </a>
+            <a
+              v-for="tool in labTools"
+              :key="tool.name"
+              class="lab-tool"
+              :href="tool.link"
+              target="_blank"
+              rel="noreferrer"
             >
-              <span class="theme-kicker">{{ theme.kicker }}</span>
+              <span class="kicker">{{ tool.type }}</span>
+              <h2>{{ tool.name }} <ArrowUpRight :size="17" /></h2>
+              <p>{{ tool.purpose }}</p>
+            </a>
+          </div>
+        </aside>
+
+        <section class="wrap content-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Research focus</p>
+              <h2>From raw spectra to clinical insight</h2>
+            </div>
+            <a class="text-link" href="#research">
+              All research <ArrowRight :size="17" />
+            </a>
+          </div>
+          <p class="section-intro">
+            We pair analytical chemistry with computational methods to make
+            metabolomics data reproducible, interpretable, and useful for
+            translational biomedical research.
+          </p>
+          <div class="themes">
+            <article v-for="theme in researchThemes" :key="theme.title">
+              <img :src="theme.image" alt="" loading="lazy" />
+              <p class="kicker">{{ theme.kicker }}</p>
               <h3>{{ theme.title }}</h3>
               <p>{{ theme.text }}</p>
             </article>
           </div>
         </section>
+      </template>
 
-        <section class="content-section split-section">
-          <div class="section-heading compact">
-            <p class="eyebrow">Updates</p>
-            <h2>News</h2>
+      <template v-if="activeTab === 'research'">
+        <div class="page-intro">
+          <div class="wrap">
+            <p class="eyebrow">Research</p>
+            <h1>Instrumentation, software, and clinical metabolomics</h1>
+            <p class="lead">
+              The lab develops integrated experimental and computational methods
+              for metabolomics, spanning data acquisition, data processing,
+              AI-assisted analysis, and biological interpretation.
+            </p>
+            <a class="text-link" href="#software">
+              Methods and software <ChevronDown :size="17" />
+            </a>
           </div>
-          <div class="news-list">
-            <article
-              v-for="item in newsItems"
-              :key="item.title"
-              class="news-item"
-            >
-              <CalendarDays :size="20" />
+        </div>
+
+        <section id="software" class="tinted content-section" tabindex="-1">
+          <div class="wrap">
+            <p class="eyebrow">Platforms</p>
+            <h2>Selected methods and software</h2>
+            <p class="section-intro">
+              We develop tools to optimize LC-MS gradients, process raw data,
+              annotate metabolites, and correct quantitative bias.
+            </p>
+            <div class="projects">
+              <article v-for="project in softwareProjects" :key="project.name">
+                <a class="project-figure" :href="project.image" target="_blank" rel="noreferrer">
+                  <img :src="project.image" :alt="project.alt" loading="lazy" />
+                </a>
+                <h3>{{ project.name }}</h3>
+                <p>{{ project.summary }}</p>
+                <a
+                  class="text-link"
+                  :href="project.link"
+                  :aria-label="'Learn more about ' + project.name"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Learn more <ArrowUpRight :size="16" />
+                </a>
+              </article>
+            </div>
+          </div>
+        </section>
+      </template>
+
+      <template v-if="activeTab === 'people'">
+        <div class="page-intro">
+          <div class="wrap">
+            <p class="eyebrow">People</p>
+            <h1>Meet the team</h1>
+            <p class="lead">
+              The Yu Lab brings together analytical chemists, computational
+              scientists, clinical collaborators, and students to make
+              metabolomics more reliable and more clinically informative.
+            </p>
+            <a class="text-link" href="#join">Join the lab <ChevronDown :size="17" /></a>
+          </div>
+        </div>
+        <section class="wrap people">
+          <article v-for="person in people" :key="person.name" class="profile">
+            <img :src="person.photo" :alt="person.name" />
+            <div>
+              <p class="kicker">{{ person.role }}</p>
+              <h2>{{ person.name }}</h2>
+              <p v-if="person.position" class="position">{{ person.position }}</p>
+              <p>{{ person.bio }}</p>
+              <div v-if="person.cv" class="profile-links">
+                <a
+                  class="text-link"
+                  :href="person.cv"
+                  :aria-label="person.name + ' CV'"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Download :size="16" /> CV
+                </a>
+                <a
+                  v-if="person.scholar"
+                  class="text-link"
+                  :href="person.scholar"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <BookOpenCheck :size="17" /> Google Scholar
+                </a>
+              </div>
+              <details>
+                <summary>
+                  {{ person === pi ? "Scientific background" : "Education" }}
+                  <ChevronDown :size="18" />
+                </summary>
+                <div v-for="item in person.training" :key="item.role" class="training">
+                  <span>{{ item.period }}</span>
+                  <div>
+                    <strong>{{ item.role }}</strong>
+                    <p>{{ item.place }}</p>
+                    <small v-if="item.supervisor">Research supervisor: {{ item.supervisor }}</small>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </article>
+        </section>
+
+        <section id="join" class="tinted content-section" tabindex="-1">
+          <div class="wrap join-layout">
+            <div>
+              <p class="eyebrow">Opportunities</p>
+              <h2>Join the lab</h2>
+              <a class="button primary" href="mailto:huaxuyu@zju.edu.cn">
+                <Mail :size="17" /> Contact Huaxu
+              </a>
+            </div>
+            <div>
+              <p>
+                The lab welcomes inquiries from people interested in MS
+                metabolomics, computational biology, bioinformatics, clinical
+                translation, and open scientific software.
+              </p>
+              <ul>
+                <li v-for="item in opportunities" :key="item">{{ item }}</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </template>
+
+      <Publications v-if="activeTab === 'publications'" :anchor="anchor" />
+
+      <template v-if="activeTab === 'home' || activeTab === 'news'">
+        <div v-if="activeTab === 'news'" class="page-intro">
+          <div class="wrap">
+            <p class="eyebrow">News</p>
+            <h1>Updates from Yu Lab</h1>
+          </div>
+        </div>
+        <section class="news-section content-section" :class="{ tinted: activeTab === 'home' }">
+          <div class="wrap">
+            <div v-if="activeTab === 'home'" class="section-heading">
+              <h2>Latest news</h2>
+              <a class="text-link" href="#news">All news <ArrowRight :size="17" /></a>
+            </div>
+            <article v-for="item in newsItems" :key="item.title" class="news-item">
+              <div class="news-meta">
+                <time :datetime="item.date">{{ item.date }}</time>
+                <span>{{ item.category }}</span>
+              </div>
               <div>
-                <span>{{ item.date }}</span>
-                <h3>{{ item.title }}</h3>
+                <component :is="activeTab === 'home' ? 'h3' : 'h2'">
+                  <a :href="item.url" target="_blank" rel="noreferrer">
+                    {{ item.title }} <ArrowUpRight :size="18" />
+                  </a>
+                </component>
                 <p>{{ item.text }}</p>
               </div>
             </article>
           </div>
         </section>
-      </section>
+      </template>
 
-      <section v-else-if="activeTab === 'research'" class="tab-panel">
-        <div class="page-title">
-          <p class="eyebrow">Research</p>
-          <h1>Instrumentation, software, and clinical metabolomics.</h1>
-          <p>
-            The lab develops integrated experimental and computational methods
-            for metabolomics, spanning data acquisition, data processing,
-            AI-assisted analysis, and biological interpretation.
-          </p>
-        </div>
-
-        <div class="research-grid">
-          <article
-            v-for="theme in researchThemes"
-            :key="theme.title"
-            class="research-card"
-          >
-            <span>{{ theme.kicker }}</span>
-            <h2>{{ theme.title }}</h2>
-            <p>{{ theme.text }}</p>
-            <div class="tag-row">
-              <span v-for="tag in theme.tags" :key="tag">{{ tag }}</span>
-            </div>
-          </article>
-        </div>
-
-        <section class="content-section">
-          <div class="section-heading">
-            <p class="eyebrow">Platforms</p>
-            <h2>Selected methods and software</h2>
-            <p>
-              These projects anchor the lab's approach to reliable measurement,
-              data processing, and quantitative correction in metabolomics.
+      <template v-if="activeTab === 'contact'">
+        <div class="page-intro">
+          <div class="wrap">
+            <p class="eyebrow">Contact</p>
+            <h1>Get in touch</h1>
+            <p class="lead">
+              Contact us about collaborations, open positions, or questions
+              about our research and software.
             </p>
           </div>
-
-          <div class="project-grid">
-            <article
-              v-for="project in softwareProjects"
-              :key="project.name"
-              class="project-card"
-              :class="`accent-${project.accent}`"
-            >
-              <div class="project-image">
-                <img :src="project.image" :alt="project.alt" />
-              </div>
-              <div class="project-copy">
-                <h3>{{ project.name }}</h3>
-                <p>{{ project.summary }}</p>
-                <a :href="project.link" target="_blank" rel="noreferrer">
-                  Learn more
-                  <ArrowUpRight :size="16" />
-                </a>
-              </div>
-            </article>
-          </div>
-        </section>
-      </section>
-
-      <section v-else-if="activeTab === 'people'" class="tab-panel">
-        <div class="page-title">
-          <p class="eyebrow">People</p>
-          <h1>A new lab for careful measurement and useful computation.</h1>
-          <p>
-            The Yu Lab is forming a team of analytical chemists, computational
-            scientists, clinical collaborators, and students who want to make
-            metabolomics more reliable and more clinically informative.
-          </p>
         </div>
-
-        <div class="people-layout">
-          <article class="person-card featured-person">
-            <img :src="portraitUrl" alt="Huaxu Yu" />
-            <div>
-              <span class="theme-kicker">Founder and PI</span>
-              <h2>Huaxu Yu</h2>
-              <p>
-                Huaxu is a chemist and software developer specializing in mass
-                spectrometry-based metabolomics. His work integrates analytical
-                chemistry, bioinformatics, and open-source software to generate
-                reliable clinical metabolomics insight.
-              </p>
-              <div class="person-training">
-                <h3>Scientific background</h3>
-                <article v-for="item in training" :key="item.place">
-                  <span>{{ item.period }}</span>
-                  <div>
-                    <strong>{{ item.place }}</strong>
-                    <p>{{ item.role }}</p>
-                    <small v-if="item.supervisor">
-                      Research supervisor: {{ item.supervisor }}
-                    </small>
-                  </div>
-                </article>
-              </div>
-              <div class="person-actions">
-                <a :href="cvUrl" target="_blank" rel="noreferrer">
-                  <Download :size="16" />
-                  CV
-                </a>
-                <a
-                  href="https://scholar.google.ca/citations?user=tQAb4wkAAAAJ&hl=en"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <BookOpenCheck :size="16" />
-                  Scholar
-                </a>
-              </div>
-            </div>
-          </article>
-
-          <article class="person-card featured-person">
-            <img class="yue-photo" :src="yuePhotoUrl" alt="Yue Xue" />
-            <div>
-              <span class="theme-kicker">Research Assistant</span>
-              <h2>Yue Xue</h2>
-              <p>
-                Yue Xue is a graduate student in biological science and software
-                developer specializing in mass spectrometry-based glycoproteomics.
-                His work integrates protein post-translational modification
-                profiling, bioinformatics, and algorithm development to generate
-                reliable insights into protein glycosylation regulation. Going
-                forward, he will dedicate his research to advancing data
-                processing methodologies for mass spectrometry-based
-                metabolomics.
-              </p>
-              <div class="person-training">
-                <h3>Education</h3>
-                <article v-for="item in yueEducation" :key="item.place">
-                  <span>{{ item.period }}</span>
-                  <div>
-                    <strong>{{ item.role }}</strong>
-                    <p>{{ item.place }}</p>
-                    <small>Research supervisor: {{ item.supervisor }}</small>
-                  </div>
-                </article>
-              </div>
-              <div class="person-actions">
-                <a :href="yueCvUrl" target="_blank" rel="noreferrer">
-                  <Download :size="16" />
-                  CV
-                </a>
-              </div>
-            </div>
-          </article>
-
-          <article class="person-card featured-person">
-            <img :src="renjiePhotoUrl" alt="Renjie Cheng" />
-            <div>
-              <span class="theme-kicker">Research Assistant</span>
-              <h2>Renjie Cheng</h2>
-              <p>
-                Renjie Cheng is an analytical engineer specializing in small
-                molecule mass spectrometry. His work combines metabolomics sample
-                preparation, LC-MS/MS detection, and analytical method
-                development to support reliable molecular measurement. In the Yu
-                Lab, he will focus on analytical chemistry, instrumentation, and
-                experimental workflow optimization for mass spectrometry-based
-                metabolomics.
-              </p>
-              <div class="person-training">
-                <h3>Education</h3>
-                <article v-for="item in renjieEducation" :key="item.role">
-                  <span>{{ item.period }}</span>
-                  <div>
-                    <strong>{{ item.role }}</strong>
-                    <p>{{ item.place }}</p>
-                    <small>Research supervisor: {{ item.supervisor }}</small>
-                  </div>
-                </article>
-              </div>
-            </div>
-          </article>
-
-          <section class="join-card">
-            <span class="theme-kicker">Joining</span>
-            <h2>We are building the team.</h2>
+        <section class="wrap contact content-section">
+          <div>
+            <h2><Mail /> Email</h2>
+            <a class="text-link" href="mailto:huaxuyu@zju.edu.cn">huaxuyu@zju.edu.cn</a>
+            <h2><MapPin /> Location</h2>
             <p>
-              The lab welcomes inquiries from people interested in MS
-              metabolomics, computational biology, bioinformatics, clinical
-              translation, and open scientific software.
+              The First Affiliated Hospital of Zhejiang University School of Medicine
             </p>
-            <ul>
-              <li v-for="item in opportunities" :key="item">{{ item }}</li>
-            </ul>
-            <a class="inline-action" href="mailto:huaxuyu@zju.edu.cn">
-              <Mail :size="16" />
-              Contact Huaxu
-            </a>
-          </section>
-        </div>
-      </section>
-
-      <section v-else-if="activeTab === 'publications'" class="tab-panel">
-        <div class="page-title">
-          <p class="eyebrow">Publications</p>
-          <h1>Selected publications.</h1>
-          <div class="action-row">
+            <p>Hangzhou, Zhejiang, China</p>
+          </div>
+          <div>
+            <h2>Links</h2>
             <a
-              class="primary-link"
-              href="https://scholar.google.ca/citations?user=tQAb4wkAAAAJ&hl=en"
+              v-for="link in socialLinks"
+              :key="link.label"
+              class="contact-link"
+              :href="link.href"
               target="_blank"
               rel="noreferrer"
             >
-              <BookOpenCheck :size="18" />
-              Google Scholar
+              <component :is="link.icon" :size="20" />
+              {{ link.label }}
+              <ArrowUpRight :size="17" />
             </a>
           </div>
-        </div>
-
-        <div class="publication-list">
-          <article
-            v-for="publication in publications"
-            :key="publication.title"
-            class="publication-card"
-          >
-            <div class="publication-meta">
-              <span>{{ publication.year }}</span>
-              <strong>{{ publication.venue }}</strong>
-            </div>
-            <div>
-              <h2>{{ publication.title }}</h2>
-              <p>{{ publication.authors }}</p>
-              <p class="publication-citation">{{ publication.citation }}</p>
-              <div class="publication-links">
-                <a
-                  v-for="link in publication.links"
-                  :key="link.label"
-                  :href="link.url"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {{ link.label }}
-                  <ArrowUpRight :size="16" />
-                </a>
-              </div>
-              <a
-                v-if="publication.noteUrl"
-                class="publication-note"
-                :href="publication.noteUrl"
-                target="_blank"
-                rel="noreferrer"
-              >
-                {{ publication.note }}
-                <ArrowUpRight :size="14" />
-              </a>
-              <p v-else-if="publication.note" class="publication-note">
-                {{ publication.note }}
-              </p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section v-else-if="activeTab === 'news'" class="tab-panel">
-        <div class="page-title">
-          <p class="eyebrow">News</p>
-          <h1>Updates from Yu Lab</h1>
-        </div>
-
-        <div class="news-timeline-page">
-          <article
-            v-for="item in newsItems"
-            :key="item.title"
-            class="news-timeline-item"
-          >
-            <div class="news-date">
-              <span>{{ item.date }}</span>
-            </div>
-            <div class="news-body">
-              <span>{{ item.category }}</span>
-              <h2>{{ item.title }}</h2>
-              <p>{{ item.text }}</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section v-else class="tab-panel">
-        <div class="page-title">
-          <p class="eyebrow">Contact</p>
-          <h1>Collaborations, positions, and project conversations.</h1>
-        </div>
-
-        <div class="contact-grid">
-          <article class="contact-card">
-            <Mail :size="24" />
-            <h2>Email</h2>
-            <a href="mailto:huaxuyu@zju.edu.cn">huaxuyu@zju.edu.cn</a>
-          </article>
-          <article class="contact-card">
-            <MapPin :size="24" />
-            <h2>Location</h2>
-            <p>
-              The First Affiliated Hospital of Zhejiang University School of
-              Medicine
-            </p>
-            <p>Hangzhou, Zhejiang, China</p>
-          </article>
-        </div>
-
-        <section class="contact-links" aria-label="External links">
-          <h2>Links</h2>
-          <a
-            v-for="link in socialLinks"
-            :key="link.label"
-            class="contact-link-row"
-            :href="link.href"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <span>
-              <component :is="link.icon" :size="18" />
-              {{ link.label }}
-            </span>
-            <ArrowUpRight :size="16" />
-          </a>
         </section>
-      </section>
+      </template>
     </main>
 
     <footer class="site-footer">
-      <span>Yu Lab</span>
-      <span
-        >First Affiliated Hospital, Zhejiang University School of Medicine</span
-      >
-      <span>huaxuyulab.com</span>
+      <div class="wrap">
+        <div>
+          <a class="brand" href="#home">
+            <img :src="logoUrl" width="32" height="32" alt="" />
+            Yu Lab
+          </a>
+          <p>Clinical metabolomics and large-scale omics data</p>
+        </div>
+        <div>
+          <p>First Affiliated Hospital, Zhejiang University School of Medicine</p>
+          <p>Hangzhou, China</p>
+        </div>
+        <a href="mailto:huaxuyu@zju.edu.cn">huaxuyu@zju.edu.cn</a>
+      </div>
     </footer>
   </div>
 </template>

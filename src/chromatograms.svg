@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" fill="none">
+  <defs>
+    <linearGradient id="ink" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#8caac4" stop-opacity="0"/>
+      <stop offset=".42" stop-color="#8caac4" stop-opacity=".56"/>
+      <stop offset=".72" stop-color="#869fc2" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#b3a7c6" stop-opacity=".72"/>
+    </linearGradient>
+    <path id="trace" stroke="url(#ink)" stroke-width="1.15" d="
+      M0 0 C72 0 80 -22 100 -22 S128 -3 167 -3
+      C202 -3 204 -71 219 -71 S233 -8 263 -8
+      C285 -8 284 -35 295 -35 S310 -8 340 -8
+      C376 -8 362 -209 388 -209 S395 -25 430 -25
+      C451 -25 446 -108 464 -108 S474 -9 510 -9
+      C548 -9 561 -45 581 -45 S612 -7 655 -7
+      C682 -7 683 -136 707 -136 S713 -2 769 -2 H880"/>
+    <g id="series">
+      <use href="#trace"/>
+      <use href="#trace" transform="translate(8 -5) scale(1 .97)"/>
+      <use href="#trace" transform="translate(16 -10) scale(1 .93)"/>
+      <use href="#trace" transform="translate(24 -15) scale(1 .88)"/>
+      <use href="#trace" transform="translate(32 -20) scale(1 .82)"/>
+      <use href="#trace" transform="translate(40 -25) scale(1 .75)"/>
+      <use href="#trace" transform="translate(48 -30) scale(1 .67)"/>
+      <use href="#trace" transform="translate(56 -35) scale(1 .58)"/>
+      <use href="#trace" transform="translate(64 -40) scale(1 .48)"/>
+    </g>
+  </defs>
+  <use href="#series" transform="translate(171 210) scale(1 .68)" opacity=".25"/>
+  <use href="#series" transform="translate(94 265) scale(1 1.08)" opacity=".5"/>
+  <use href="#series" transform="translate(12 315) scale(1 .84)" opacity=".42"/>
+  <use href="#series" transform="translate(-71 363) scale(1 .51)" opacity=".23"/>
+</svg>
